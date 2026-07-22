@@ -16,22 +16,23 @@ module.exports = {
     async up(db, client) {
 
         try {
-            await db.collectionName(collectionName)
+            await db.collection(collectionName)
                 .createIndex({ transaction_id: 1 },
                     { name: transaction_id_idx_name_1 });
-            await db.collectionName(collectionName)
+            await db.collection(collectionName)
                 .createIndex({ from_account_id: 1 },
                     { name: transaction_from_account_id_idx_name_1 });
-            await db.collectionName(collectionName)
+            await db.collection(collectionName)
                 .createIndex({ to_account_id: 1 },
                     { name: transaction_to_account_id_idx_name_1 });
-            await db.collectionName(collectionName)
+            await db.collection(collectionName)
                 .createIndex({ date_issued: -1 },
                     { name: transaction_date_issued_idx_name_sub1 });
             log(`Indexes created on ${collectionName} collection successfully.`);
 
         } catch (error) {
             log(`error creating index on ${collectionName}: ${error.message}`);
+            throw error;
         }
     },
 
@@ -43,22 +44,23 @@ module.exports = {
     async down(db, client) {
 
         try {
-            await db.collectionName(collectionName)
-                .dropIndex({ name: transaction_id_idx_name_1 });
+            await db.collection(collectionName)
+                .dropIndex(transaction_id_idx_name_1);
 
-            await db.collectionName(collectionName)
-                .dropIndex({ name: transaction_from_account_id_idx_name_1 });
+            await db.collection(collectionName)
+                .dropIndex(transaction_from_account_id_idx_name_1);
 
-            await db.collectionName(collectionName)
-                .createIndex({ name: transaction_to_account_id_idx_name_1 });
+            await db.collection(collectionName)
+                .dropIndex(transaction_to_account_id_idx_name_1);
 
-            await db.collectionName(collectionName)
-                .dropIndex({ name: transaction_date_issued_idx_name_sub1 });
+            await db.collection(collectionName)
+                .dropIndex(transaction_date_issued_idx_name_sub1);
 
-            log(`Indexes created on ${collectionName} collection successfully.`);
+            log(`Indexes dropped on ${collectionName} collection successfully.`);
 
         } catch (error) {
             log(`error deleting index on ${collectionName}: ${error.message}`);
+            throw error;
         }
     }
 };

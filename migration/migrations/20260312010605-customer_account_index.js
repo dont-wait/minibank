@@ -15,7 +15,7 @@ module.exports = {
     async up(db, client) {
         try {
             await db.collection(collectionName)
-                .createIndex({ account_id: 1 },
+                .createIndex({ "accounts.account_id": 1 },
                     { name: customer_account_id_idx_name_1 });
 
             await db.collection(collectionName)
@@ -28,6 +28,7 @@ module.exports = {
             log(`Indexes created on ${collectionName} collection successfully.`);
         } catch (error) {
             log(`error creating index on ${collectionName}: ${error.message}`);
+            throw error;
         }
     },
 
@@ -49,6 +50,7 @@ module.exports = {
 
         } catch (error) {
             log(`error dropping index on ${collectionName}: ${error.message}`);
+            throw error;
         }
     }
 };
