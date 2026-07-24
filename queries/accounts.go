@@ -44,6 +44,7 @@ func (a *AccountRepo) FindAccountByID(ctx context.Context, log *zerolog.Logger,
 	err := accountColl.FindOne(ctx, filter).Decode(&result)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
+			log.Info().Msgf("No document account found by id: %s", accountID)
 			log.Err(err)
 		}
 	}

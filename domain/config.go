@@ -24,7 +24,7 @@ type MongoConfig struct {
 }
 
 func LoadMongoConfig() *MongoConfig {
-	godotenv.Load("./.env")
+	godotenv.Load("../.env")
 	return &MongoConfig{
 		MongoURL: LoadEnv("MONGO_URL"),
 	}
