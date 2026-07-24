@@ -12,15 +12,15 @@ type Config struct {
 	MongoConfig *MongoConfig
 }
 
-type MongoConfig struct {
-	MongoURL string
-}
-
 func LoadAllConfig() *Config {
 	return &Config{
 		MongoConfig: LoadMongoConfig(),
 		// Load other configs here
 	}
+}
+
+type MongoConfig struct {
+	MongoURL string
 }
 
 func LoadMongoConfig() *MongoConfig {
