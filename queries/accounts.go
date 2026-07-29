@@ -53,6 +53,39 @@ func (a *AccountRepo) FindAccountByID(ctx context.Context, log *zerolog.Logger,
 	return &result, nil
 }
 
+func (a *AccountRepo) UpdateAccountByID(ctx context.Context, log *zerolog.Logger, accountId string, account *domain.Account) error {
+	log.Info().Msg("Starting update account to db")
+	accountColl := a.client.Database(domain.MinibankDBName).
+		Collection(domain.AccountCollName)
+
+	// accountWantToUpdate :=  
+
+
+	filter := bson.D{{
+		Key: "account_id", 
+		Value: accountId, }}
+
+	update := bson.M{
+		"$set": bson.M{
+			"balance":    account.Balance,
+			"pin_code":   account.PinCode,
+			"status":     account.Status,
+			"type":       account.Type,
+			"updated_at": account.UpdatedAt,
+		},
+	}
+
+	result, err := accountColl.UpdateOne(ctx, filter, update)
+	if err != nil {
+		log.Err(err).Msgf("Error while update account document to %s collection", domain.AccountCollName)
+	}
+	log.Info().Msgf("Documents matched: %v\n", result.MatchedCount)
+	log.Info().Msgf("Documents updated: %v\n", result.ModifiedCount)
+	log.Info().Msg("Completed updating account to db")
+
+	return nil
+}
+
 func (a *AccountRepo) DeleteAccountByID(ctx context.Context, log *zerolog.Logger,
 	accountID string,
 ) error {

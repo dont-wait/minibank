@@ -36,5 +36,6 @@ const (
 type AccountQuery interface {
 	SaveAccount(context.Context, *zerolog.Logger, *Account) error
 	FindAccountByID(context.Context, *zerolog.Logger, string) (*Account, error)
+	UpdateAccountByID(context.Context, *zerolog.Logger, string, *Account) error
 	DeleteAccountByID(context.Context, *zerolog.Logger, string) error
 }

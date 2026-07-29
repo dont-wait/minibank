@@ -16,8 +16,6 @@ import (
 )
 
 var (
-	accountIDGen  = uuid.NewString()
-	customerIDGen = uuid.NewString()
 	BalanceGen    = 1000
 	PinCodeGen    = "1234"
 	StatusGen     = domain.Active
@@ -51,12 +49,12 @@ func TestAccountRepo_SaveAccount(t *testing.T) {
 				ctx: ctx,
 				log: log,
 				account: &domain.Account{
-					AccountId:  accountIDGen,
+					AccountId:  "",
 					Balance:    BalanceGen,
 					PinCode:    PinCodeGen,
 					Status:     StatusGen,
 					Type:       TypeGen,
-					CustomerId: customerIDGen,
+					CustomerId: "",
 					CreatedAt:  createdAtGen,
 					UpdatedAt:  updatedAtGen,
 				},
@@ -66,9 +64,20 @@ func TestAccountRepo_SaveAccount(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			accountIDGen := uuid.NewString()
+			customerIDGen := uuid.NewString()
+			tt.args.account.AccountId = accountIDGen
+			tt.args.account.CustomerId = customerIDGen
+
 			if err := repo.SaveAccount(tt.args.ctx, tt.args.log,
 				tt.args.account); (err != nil) != tt.wantErr {
 				t.Errorf("AccountRepo.SaveAccount() error = %v, wantErr %v", err, tt.wantErr)
+				return
+			}
+			if !tt.wantErr {
+				t.Cleanup(func() {
+					_ = repo.DeleteAccountByID(tt.args.ctx, tt.args.log, accountIDGen)
+				})
 			}
 		})
 	}
@@ -100,15 +109,15 @@ func TestAccountRepo_FindAccountByID(t *testing.T) {
 			args: args{
 				ctx:       ctx,
 				log:       log,
-				accountID: accountIDGen,
+				accountID: "",
 			},
 			want: &domain.Account{
-				AccountId:  accountIDGen,
+				AccountId:  "",
 				Balance:    BalanceGen,
 				PinCode:    PinCodeGen,
 				Status:     StatusGen,
 				Type:       TypeGen,
-				CustomerId: customerIDGen,
+				CustomerId: "",
 				CreatedAt:  createdAtGen,
 				UpdatedAt:  updatedAtGen,
 			},
@@ -117,9 +126,16 @@ func TestAccountRepo_FindAccountByID(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			accountIDGen := uuid.NewString()
+			customerIDGen := uuid.NewString()
+			tt.args.accountID = accountIDGen
+			tt.want.AccountId = accountIDGen
+			tt.want.CustomerId = customerIDGen
+
 			err := repo.SaveAccount(ctx, log, tt.want)
 			if err != nil {
 				t.Errorf("Failed to save account err: %v", err)
+				return
 			}
 			t.Cleanup(func() {
 				_ = repo.DeleteAccountByID(
@@ -168,30 +184,130 @@ func TestAccountRepo_DeleteAccountByID(t *testing.T) {
 		args: args{
 			ctx:       ctx,
 			log:       log,
-			accountID: accountIDGen,
+			accountID: "",
 		},
 		wantErr: false,
 		account: &domain.Account{
-			AccountId:  accountIDGen,
+			AccountId:  "",
 			Balance:    BalanceGen,
 			PinCode:    PinCodeGen,
 			Status:     StatusGen,
 			Type:       TypeGen,
-			CustomerId: customerIDGen,
+			CustomerId: "",
 			CreatedAt:  createdAtGen,
 			UpdatedAt:  updatedAtGen,
 		},
 	}}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			accountIDGen := uuid.NewString()
+			customerIDGen := uuid.NewString()
+			tt.args.accountID = accountIDGen
+			tt.account.AccountId = accountIDGen
+			tt.account.CustomerId = customerIDGen
+
 			err := repo.SaveAccount(ctx, log, tt.account)
 			if err != nil {
 				t.Errorf("Failed to save account err: %v", err)
+				return
 			}
+			t.Cleanup(func() {
+				_ = repo.DeleteAccountByID(tt.args.ctx, tt.args.log, tt.args.accountID)
+			})
 			if err := repo.DeleteAccountByID(tt.args.ctx, tt.args.log, tt.args.accountID); (err != nil) != tt.wantErr {
 				t.Errorf("AccountRepo.DeleteAccountByID() error = %v, wantErr %v", err, tt.wantErr)
 			}
 			t.Logf("Successful for deleting account by id: %v", tt.args.accountID)
+		})
+	}
+}
+
+func TestAccountRepo_UpdateAccountByID(t *testing.T) {
+	log := logger.NewLogger(zerolog.InfoLevel)
+	mongoConfig := domain.LoadMongoConfig()
+	ctx := context.TODO()
+	client, _ := infra.Connect(ctx, mongoConfig)
+	repo := newAccountRepo(client)
+	type args struct {
+		ctx       context.Context
+		log       *zerolog.Logger
+		accountID string
+		account   *domain.Account
+	}
+	tests := []struct {
+		name    string
+		args    args
+		want    *domain.Account
+		wantErr bool
+	}{
+		{
+			name: "Updating case",
+			args: args{
+				ctx:       ctx,
+				log:       log,
+				accountID: "",
+				account: &domain.Account{
+					Balance:   2000,
+					PinCode:   "5678",
+					Status:    domain.Frozen,
+					Type:      domain.Checking,
+					UpdatedAt: time.Now().UTC().Truncate(time.Millisecond),
+				},
+			},
+			want: &domain.Account{
+				AccountId:  "",
+				Balance:    2000,
+				PinCode:    "5678",
+				Status:     domain.Frozen,
+				Type:       domain.Checking,
+				CustomerId: "",
+				CreatedAt:  createdAtGen,
+				UpdatedAt:  time.Now().UTC().Truncate(time.Millisecond),
+			},
+			wantErr: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			accountIDGen := uuid.NewString()
+			customerIDGen := uuid.NewString()
+			tt.args.accountID = accountIDGen
+			tt.want.AccountId = accountIDGen
+			tt.want.CustomerId = customerIDGen
+			tt.want.UpdatedAt = tt.args.account.UpdatedAt
+
+			account := &domain.Account{
+				AccountId:  accountIDGen,
+				Balance:    BalanceGen,
+				PinCode:    PinCodeGen,
+				Status:     StatusGen,
+				Type:       TypeGen,
+				CustomerId: customerIDGen,
+				CreatedAt:  createdAtGen,
+				UpdatedAt:  updatedAtGen,
+			}
+
+			err := repo.SaveAccount(ctx, log, account)
+			if err != nil {
+				t.Errorf("Failed to save account err: %v", err)
+				return
+			}
+			t.Cleanup(func() {
+				_ = repo.DeleteAccountByID(tt.args.ctx, tt.args.log, tt.args.accountID)
+			})
+
+			if err := repo.UpdateAccountByID(tt.args.ctx, tt.args.log, tt.args.accountID, tt.args.account); (err != nil) != tt.wantErr {
+				t.Fatalf("AccountRepo.UpdateAccountByID() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			got, err := repo.FindAccountByID(tt.args.ctx, tt.args.log, tt.args.accountID)
+			if err != nil {
+				t.Fatalf("Failed to find updated account err: %v", err)
+			}
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("AccountRepo.UpdateAccountByID() = %v, want %v", got, tt.want)
+			}
+			t.Logf("Successful for updating account by id: %v", got.AccountId)
 		})
 	}
 }
