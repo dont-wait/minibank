@@ -1,6 +1,11 @@
 package domain
 
-import "time"
+import (
+	"context"
+	"time"
+
+	"github.com/rs/zerolog"
+)
 
 type Account struct {
 	AccountId  string    `bson:"account_id" json:"account_id,omitempty"`
@@ -27,3 +32,10 @@ const (
 	Checking Type = 0
 	Savings  Type = 1
 )
+
+type AccountQuery interface {
+	SaveAccount(context.Context, *zerolog.Logger, *Account) error
+	FindAccountByID(context.Context, *zerolog.Logger, string) (*Account, error)
+	UpdateAccountByID(context.Context, *zerolog.Logger, string, *Account) error
+	DeleteAccountByID(context.Context, *zerolog.Logger, string) error
+}
