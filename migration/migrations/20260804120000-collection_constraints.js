@@ -20,14 +20,14 @@ module.exports = {
                 validator: {
                     $jsonSchema: {
                         bsonType: "object",
-                        required: ["customer_id", "first_name", "last_name", "email", "phone"],
+                        required: ["customer_id", "first_name", "last_name", "phone"],
                         properties: {
                             customer_id: { bsonType: "string", description: "must be a string and is required" },
                             first_name: { bsonType: "string", description: "must be a string and is required" },
                             last_name: { bsonType: "string", description: "must be a string and is required" },
-                            email: { bsonType: "string", description: "must be a string and is required" },
                             phone: { bsonType: "string", description: "must be a string and is required" },
                             city: { bsonType: "string" },
+                            address: { bsonType: "string" },
                             dob: { bsonType: "string" },
                             created_at: { bsonType: "date" },
                             updated_at: { bsonType: "date" },
@@ -63,8 +63,8 @@ module.exports = {
                             branch_id: { bsonType: "string", description: "must be a string and is required" },
                             branch_name: { bsonType: "string", description: "must be a string and is required" },
                             branch_location: { bsonType: "string", description: "must be a string and is required" },
-                            created_at: { bsonType: "date" },
-                            updated_at: { bsonType: "date" },
+                            create_at: { bsonType: "date" },
+                            update_at: { bsonType: "date" },
                         }
                     }
                 }
@@ -76,15 +76,13 @@ module.exports = {
                 validator: {
                     $jsonSchema: {
                         bsonType: "object",
-                        required: ["loan_id", "customer_id", "loan_amount", "loan_type", "date_issued"],
+                        required: ["loan_id", "branch_id", "customer_id", "loan_amount", "date_issued"],
                         properties: {
                             loan_id: { bsonType: "string", description: "must be a string and is required" },
+                            branch_id: { bsonType: "string", description: "must be a string and is required" },
                             customer_id: { bsonType: "string", description: "must be a string and is required" },
                             loan_amount: { bsonType: ["double", "int", "long"], description: "must be a number and is required" },
-                            loan_type: { enum: [1, 2, 3], description: "1=personal, 2=mortgage, 3=auto" },
                             date_issued: { bsonType: "date" },
-                            created_at: { bsonType: "date" },
-                            updated_at: { bsonType: "date" },
                         }
                     }
                 }
