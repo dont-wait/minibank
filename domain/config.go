@@ -11,41 +11,49 @@ import (
 )
 
 type Loader struct {
+	mu     sync.RWMutex
 	loaded bool
-	mu     sync.Mutex
 	log    *zerolog.Logger
 }
 
-var (
-	instance *Loader
-	once     sync.Once
-)
+var loader Loader
 
 func GetEnvLoader() *Loader {
-	once.Do(func() {
-		instance = &Loader{}
-	})
-	return instance
+	return &loader
 }
 
 func (l *Loader) Load(log *zerolog.Logger) *Loader {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+
+	if l.loaded {
+		return l
+	}
+
 	l.log = log
 	projectRoot, err := findProjectRoot()
 	if err != nil {
-		l.log.Fatal().Msgf("Failed to get current working directory: %v", err)
+		l.logger().Fatal().Msgf("Failed to get current working directory: %v", err)
 	}
 
 	envPath := filepath.Join(projectRoot, ".env")
 
 	if err := godotenv.Load(envPath); err != nil {
-		l.log.Fatal().Msgf("load env file %q: %v", envPath, err)
+		l.logger().Fatal().Msgf("load env file %q: %v", envPath, err)
 	}
 
 	l.loaded = true
-
 	return l
+}
+
+func (l *Loader) logger() *zerolog.Logger {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	if l.log != nil {
+		return l.log
+	}
+	nop := zerolog.Nop()
+	return &nop
 }
 
 type Config struct {
@@ -64,7 +72,7 @@ type MongoConfig struct {
 }
 
 func (l *Loader) LoadMongoConfig() *MongoConfig {
-	l.log.Info().Msg("Load mongo config")
+	l.logger().Info().Msg("Load mongo config")
 	return &MongoConfig{
 		MongoURL: l.LoadEnv("MONGO_URL"),
 	}
@@ -73,7 +81,7 @@ func (l *Loader) LoadMongoConfig() *MongoConfig {
 func (l *Loader) LoadEnv(key string) string {
 	val, exists := os.LookupEnv(key)
 	if !exists {
-		l.log.Fatal().Msgf("key %s do not exist in env file", key)
+		l.logger().Fatal().Msgf("key %s do not exist in env file", key)
 	}
 	return val
 }
@@ -84,8 +92,12 @@ func findProjectRoot() (string, error) {
 		return "", err
 	}
 	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); !os.IsNotExist(err) {
+		_, err := os.Stat(filepath.Join(dir, "go.mod"))
+		if err == nil {
 			return dir, nil
+		}
+		if !os.IsNotExist(err) {
+			return "", fmt.Errorf("stat go.mod in %s: %w", dir, err)
 		}
 		parentDir := filepath.Dir(dir)
 		if parentDir == dir {
