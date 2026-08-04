@@ -26,8 +26,11 @@ var (
 
 func TestAccountRepo_SaveAccount(t *testing.T) {
 	log := logger.NewLogger(zerolog.InfoLevel)
-	mongoConfig := domain.LoadMongoConfig()
+
+	envLoader := domain.GetEnvLoader().Load(log)
+	mongoConfig := envLoader.LoadMongoConfig()
 	ctx := context.TODO()
+
 	client, _ := infra.Connect(ctx, mongoConfig)
 	repo := newAccountRepo(client)
 	type fields struct {
@@ -85,7 +88,9 @@ func TestAccountRepo_SaveAccount(t *testing.T) {
 
 func TestAccountRepo_FindAccountByID(t *testing.T) {
 	log := logger.NewLogger(zerolog.InfoLevel)
-	mongoConfig := domain.LoadMongoConfig()
+
+	envLoader := domain.GetEnvLoader().Load(log)
+	mongoConfig := envLoader.LoadMongoConfig()
 	ctx := context.TODO()
 	client, _ := infra.Connect(ctx, mongoConfig)
 	repo := newAccountRepo(client)
@@ -162,7 +167,9 @@ func TestAccountRepo_FindAccountByID(t *testing.T) {
 
 func TestAccountRepo_DeleteAccountByID(t *testing.T) {
 	log := logger.NewLogger(zerolog.InfoLevel)
-	mongoConfig := domain.LoadMongoConfig()
+	
+	envLoader := domain.GetEnvLoader().Load(log)
+	mongoConfig := envLoader.LoadMongoConfig()
 	ctx := context.TODO()
 	client, _ := infra.Connect(ctx, mongoConfig)
 	repo := newAccountRepo(client)
@@ -224,7 +231,9 @@ func TestAccountRepo_DeleteAccountByID(t *testing.T) {
 
 func TestAccountRepo_UpdateAccountByID(t *testing.T) {
 	log := logger.NewLogger(zerolog.InfoLevel)
-	mongoConfig := domain.LoadMongoConfig()
+
+	envLoader := domain.GetEnvLoader().Load(log)
+	mongoConfig := envLoader.LoadMongoConfig()
 	ctx := context.TODO()
 	client, _ := infra.Connect(ctx, mongoConfig)
 	repo := newAccountRepo(client)

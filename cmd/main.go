@@ -16,7 +16,7 @@ func main() {
 	ctx := context.Background()
 	log := logger.NewLogger(zerolog.InfoLevel)
 	log.Info().Msg("Starting the application...")
-	mongoConf := domain.LoadMongoConfig()
+	mongoConf := domain.GetEnvLoader().Load(log).LoadMongoConfig()
 	client, err := infra.Connect(ctx, mongoConf)
 	if err != nil {
 		log.Err(err).Msg("Failed to connect to MongoDB")
